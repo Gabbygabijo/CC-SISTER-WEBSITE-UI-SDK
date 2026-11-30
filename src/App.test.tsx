@@ -122,9 +122,11 @@ test('renders interactive Cleaning Circle sections with keyboard and pointer sup
   await user.click(within(listbox).getByText('Regular Home Cleaning'));
   await user.click(submitButton);
 
-  expect(screen.getByText('Quote Request Received')).toBeTruthy();
+  expect(await screen.findByText('Quote Request Received')).toBeTruthy();
   await user.click(screen.getByRole('button', { name: 'Send Another Enquiry' }));
-  expect(screen.getByLabelText<HTMLInputElement>('Full Name').value).toBe('');
+  expect(
+    (await screen.findByLabelText<HTMLInputElement>('Full Name')).value,
+  ).toBe('');
 });
 
 test('exposes named controls to the agent bridge and gates quote submission', async () => {
@@ -164,7 +166,8 @@ test('exposes named controls to the agent bridge and gates quote submission', as
   const serviceResults = await agent.query({ within: 'Service required' });
   expect('error' in serviceResults).toBe(false);
   if (!('error' in serviceResults)) {
-    const optionLabels = serviceResults[0].items.map((item) => item.label);
+    const optionLabels =
+      serviceResults[0]?.items?.map((item) => item.label) ?? [];
     expect(optionLabels).toContain('End of Tenancy Cleaning');
   }
 
@@ -194,17 +197,6 @@ test('exposes named controls to the agent bridge and gates quote submission', as
   const approvedSubmit = await agent.act({
     steps: [{ ref: 'Request a free Quote', action: 'press' }],
   });
-  console.log('APPROVED_SUBMIT:', JSON.stringify(approvedSubmit));
-  console.log(
-    'ERRORS:',
-    Array.from(document.querySelectorAll('[data-slot="field-error"]')).map(
-      (el) => el.textContent,
-    ),
-  );
-  console.log(
-    'FORM_VALUES:',
-    Array.from(new FormData(document.querySelector('form')!)),
-  );
   expect(approvedSubmit.ok, approvedSubmit.error?.message).toBe(true);
-  expect(screen.getByText('Quote Request Received')).toBeTruthy();
+  expect(await screen.findByText('Quote Request Received')).toBeTruthy();
 });

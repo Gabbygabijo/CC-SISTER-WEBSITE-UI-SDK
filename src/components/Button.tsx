@@ -18,7 +18,10 @@ type AnchorButtonProps = BaseProps & {
 type NativeButtonProps = BaseProps & {
   href?: never;
   type?: 'button' | 'submit' | 'reset';
-} & Omit<ComponentPropsWithoutRef<'button'>, 'className' | 'children' | 'type'>;
+} & Omit<
+    ComponentPropsWithoutRef<typeof Button>,
+    'className' | 'children' | 'type' | 'render'
+  >;
 
 export type ActionButtonProps = AnchorButtonProps | NativeButtonProps;
 
