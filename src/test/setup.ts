@@ -22,9 +22,10 @@ globalThis.ResizeObserver = class {
   disconnect() {}
 };
 
-globalThis.IntersectionObserver = class {
+globalThis.IntersectionObserver = class implements IntersectionObserver {
   readonly root = null;
   readonly rootMargin = '';
+  readonly scrollMargin = '';
   readonly thresholds: readonly number[] = [];
   observe() {}
   unobserve() {}
