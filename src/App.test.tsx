@@ -5,24 +5,6 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { App } from './App';
 import { submitQuote } from './lib/quoteSubmission';
 
-vi.mock('./components/ServiceAreasMap', () => ({
-  ServiceAreasMap: ({
-    activeAreaId,
-    onResetView,
-  }: {
-    activeAreaId: string | null;
-    onResetView: () => void;
-  }) => (
-    <div data-testid="service-areas-map" data-active-area={activeAreaId ?? 'none'}>
-      {activeAreaId && (
-        <button type="button" onClick={onResetView}>
-          All areas
-        </button>
-      )}
-    </div>
-  ),
-}));
-
 vi.mock('./lib/quoteSubmission', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./lib/quoteSubmission')>();
   return {
@@ -90,17 +72,13 @@ test('renders interactive Cleaning Circle sections with keyboard and pointer sup
   expect(secondFaq.getAttribute('aria-expanded')).toBe('true');
   expect(firstFaq.getAttribute('aria-expanded')).toBe('false');
 
-  const staticTab = screen.getByRole('tab', { name: 'Static Image' });
-  const interactiveTab = screen.getByRole('tab', { name: 'Live Interactive Map' });
-  expect(staticTab.getAttribute('aria-selected')).toBe('true');
-  expect(interactiveTab.getAttribute('aria-selected')).toBe('false');
-
-  const richmondButton = screen.getByRole('button', { name: 'Richmond' });
-  await user.click(richmondButton);
-  expect(richmondButton.getAttribute('aria-pressed')).toBe('true');
-  expect(interactiveTab.getAttribute('aria-selected')).toBe('true');
-  const mapEl = await screen.findByTestId('service-areas-map');
-  expect(mapEl.getAttribute('data-active-area')).toBe('richmond');
+  expect(
+    screen.getByRole('img', {
+      name: 'Map of South West and West London cleaning service areas',
+    }),
+  ).toBeTruthy();
+  expect(screen.queryByRole('tab', { name: 'Live Interactive Map' })).toBeNull();
+  expect(screen.getByText('Richmond')).toBeTruthy();
 
   const menuTrigger = screen.getByRole('button', {
     name: 'Open navigation menu',
@@ -235,8 +213,6 @@ test('exposes named controls to the agent bridge and gates quote submission', as
     'Additional information (optional)',
     'Request a free Quote',
     'How it works steps',
-    'London service areas',
-    'Map view',
   ]) {
     expect(labels, `${expected} is missing from snapshot`).toContain(expected);
   }
