@@ -10,8 +10,9 @@ import {
 } from '@ui-sdk/react/select';
 import { Textarea } from '@ui-sdk/react/textarea';
 import { AnimatePresence, motion } from 'motion/react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import { EASE_OUT, VIEWPORT_ONCE } from '../lib/motion';
+import { submitQuote, validateQuoteFields } from '../lib/quoteSubmission';
 import { ActionButton } from './Button';
 import { Container } from './Container';
 import {
@@ -51,20 +52,54 @@ const INITIAL_FORM: QuoteFormState = {
 export function GetQuoteSection() {
   const [form, setForm] = useState<QuoteFormState>(INITIAL_FORM);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [pending, setPending] = useState(false);
+  const pendingRef = useRef(false);
+  const attempt = useRef<{ fingerprint: string; id: string } | null>(null);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pendingRef.current) return;
 
-    if (!form.fullName.trim() || !form.email.trim() || !form.service.trim()) {
+    const validation = validateQuoteFields(form);
+    if (validation) {
+      setErrorMessage(validation);
       return;
     }
 
-    setSubmitted(true);
+    const fingerprint = JSON.stringify(form);
+    if (!attempt.current || attempt.current.fingerprint !== fingerprint) {
+      attempt.current = { fingerprint, id: crypto.randomUUID() };
+    }
+
+    pendingRef.current = true;
+    setPending(true);
+    setErrorMessage('');
+    try {
+      await submitQuote(form, attempt.current.id);
+      setSubmitted(true);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error && error.name !== 'TimeoutError'
+          ? error.message
+          : 'We could not confirm receipt. Please try again; your details are preserved.',
+      );
+    } finally {
+      pendingRef.current = false;
+      setPending(false);
+    }
+  };
+
+  const updateField = (field: keyof QuoteFormState, value: string) => {
+    attempt.current = null;
+    setForm((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleReset = () => {
+    attempt.current = null;
     setForm(INITIAL_FORM);
     setSubmitted(false);
+    setErrorMessage('');
   };
 
   return (
@@ -113,16 +148,16 @@ export function GetQuoteSection() {
                     <CheckCircleIcon className="h-8 w-8" />
                   </div>
                   <h3 className="type-card-title mt-5 text-[22px] sm:text-[24px]">
-                    Quote Request Received
+                    Quote Request Accepted
                   </h3>
                   <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-body sm:text-[16px]">
                     Thank you,{' '}
                     <span className="font-medium text-ink">{form.fullName}</span>.
-                    We have noted your request for{' '}
+                    Your request for{' '}
                     <span className="font-medium text-ink">{form.service}</span>{' '}
-                    and will reply to{' '}
+                    has been received. Our team will use{' '}
                     <span className="font-medium text-ink">{form.email}</span>{' '}
-                    shortly.
+                    to reply.
                   </p>
                   <ActionButton
                     variant="outline"
@@ -141,9 +176,14 @@ export function GetQuoteSection() {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
                   onSubmit={handleSubmit}
+                  aria-busy={pending}
                 >
                   <div className="flex flex-col gap-5.5 sm:gap-7.25">
-                    <Field name="fullName" className="gap-1.5">
+                    <Field
+                      name="fullName"
+                      disabled={pending}
+                      className="gap-1.5"
+                    >
                       <FieldLabel className="text-[15px] font-normal text-ink sm:text-[16px]">
                         Full Name
                       </FieldLabel>
@@ -153,11 +193,9 @@ export function GetQuoteSection() {
                         required
                         pattern=".*\S.*"
                         value={form.fullName}
-                        onValueChange={(value) =>
-                          setForm((prev) => ({ ...prev, fullName: value }))
-                        }
+                        onValueChange={(value) => updateField('fullName', value)}
                         placeholder="Enter your name"
-                        className="h-11.5 w-full rounded-card-sm border border-line bg-surface px-3.75 text-[14px] text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:outline-none data-invalid:border-red-600"
+                        className="h-11.5 w-full rounded-card-sm border border-line bg-surface px-3.75 text-[14px] text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:outline-none data-disabled:cursor-not-allowed data-disabled:opacity-60 data-invalid:border-red-600"
                       />
                       <FieldError
                         match="valueMissing"
@@ -174,7 +212,11 @@ export function GetQuoteSection() {
                     </Field>
 
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-5">
-                      <Field name="email" className="gap-1.5">
+                      <Field
+                        name="email"
+                        disabled={pending}
+                        className="gap-1.5"
+                      >
                         <FieldLabel className="text-[15px] font-normal text-ink sm:text-[16px]">
                           Email Address
                         </FieldLabel>
@@ -183,11 +225,9 @@ export function GetQuoteSection() {
                           type="email"
                           required
                           value={form.email}
-                          onValueChange={(value) =>
-                            setForm((prev) => ({ ...prev, email: value }))
-                          }
+                          onValueChange={(value) => updateField('email', value)}
                           placeholder="Enter your email"
-                          className="h-11.5 w-full rounded-card-sm border border-line bg-surface px-3.75 text-[14px] text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:outline-none data-invalid:border-red-600"
+                          className="h-11.5 w-full rounded-card-sm border border-line bg-surface px-3.75 text-[14px] text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:outline-none data-disabled:cursor-not-allowed data-disabled:opacity-60 data-invalid:border-red-600"
                         />
                         <FieldError
                           match="valueMissing"
@@ -203,7 +243,11 @@ export function GetQuoteSection() {
                         </FieldError>
                       </Field>
 
-                      <Field name="phone" className="gap-1.5">
+                      <Field
+                        name="phone"
+                        disabled={pending}
+                        className="gap-1.5"
+                      >
                         <FieldLabel className="text-[15px] font-normal text-ink sm:text-[16px]">
                           Phone Number
                         </FieldLabel>
@@ -211,16 +255,18 @@ export function GetQuoteSection() {
                           id="quote-phone"
                           type="tel"
                           value={form.phone}
-                          onValueChange={(value) =>
-                            setForm((prev) => ({ ...prev, phone: value }))
-                          }
+                          onValueChange={(value) => updateField('phone', value)}
                           placeholder="Enter your phone number"
-                          className="h-11.5 w-full rounded-card-sm border border-line bg-surface px-3.75 text-[14px] text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:outline-none"
+                          className="h-11.5 w-full rounded-card-sm border border-line bg-surface px-3.75 text-[14px] text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:outline-none data-disabled:cursor-not-allowed data-disabled:opacity-60"
                         />
                       </Field>
                     </div>
 
-                    <Field name="service" className="gap-1.5">
+                    <Field
+                      name="service"
+                      disabled={pending}
+                      className="gap-1.5"
+                    >
                       <FieldLabel className="text-[15px] font-normal text-ink sm:text-[16px]">
                         Service required
                       </FieldLabel>
@@ -230,15 +276,15 @@ export function GetQuoteSection() {
                         placeholder="Select Service"
                         value={form.service || null}
                         onValueChange={(value) =>
-                          setForm((prev) => ({
-                            ...prev,
-                            service: typeof value === 'string' ? value : '',
-                          }))
+                          updateField(
+                            'service',
+                            typeof value === 'string' ? value : '',
+                          )
                         }
                       >
                         <SelectTrigger
                           id="quote-service"
-                          className="h-11.5 w-full rounded-card-sm border border-line bg-surface px-4 text-[14px] font-normal text-ink transition-colors hover:bg-surface focus:border-brand focus-visible:border-brand data-open:border-brand data-invalid:border-red-600"
+                          className="h-11.5 w-full rounded-card-sm border border-line bg-surface px-4 text-[14px] font-normal text-ink transition-colors hover:bg-surface focus:border-brand focus-visible:border-brand data-disabled:cursor-not-allowed data-disabled:opacity-60 data-open:border-brand data-invalid:border-red-600"
                         >
                           <SelectValue className="truncate data-placeholder:text-ink-subtle" />
                           <ChevronDownIcon className="h-5 w-5 shrink-0 text-ink-subtle" />
@@ -270,7 +316,11 @@ export function GetQuoteSection() {
                       </FieldError>
                     </Field>
 
-                    <Field name="notes" className="gap-1.5">
+                    <Field
+                      name="notes"
+                      disabled={pending}
+                      className="gap-1.5"
+                    >
                       <FieldLabel className="text-[15px] font-normal text-ink sm:text-[16px]">
                         Additional information (optional)
                       </FieldLabel>
@@ -278,23 +328,32 @@ export function GetQuoteSection() {
                         id="quote-notes"
                         rows={4}
                         value={form.notes}
-                        onValueChange={(value) =>
-                          setForm((prev) => ({ ...prev, notes: value }))
-                        }
+                        onValueChange={(value) => updateField('notes', value)}
                         placeholder="Number of bedrooms and bathrooms, preferred days, anything we should know"
-                        className="min-h-26.5 w-full resize-y rounded-card-sm border border-line bg-surface px-4 py-3 text-[14px] leading-relaxed text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:outline-none"
+                        className="min-h-26.5 w-full resize-y rounded-card-sm border border-line bg-surface px-4 py-3 text-[14px] leading-relaxed text-ink placeholder:text-ink-subtle transition-colors focus:border-brand focus:outline-none data-disabled:cursor-not-allowed data-disabled:opacity-60"
                       />
                     </Field>
                   </div>
+
+                  {errorMessage && (
+                    <p
+                      role="alert"
+                      className="mt-4 text-[13.5px] font-medium text-red-600"
+                    >
+                      {errorMessage}
+                    </p>
+                  )}
 
                   <ActionButton
                     type="submit"
                     variant="primary"
                     size="full"
+                    disabled={pending}
+                    focusableWhenDisabled={pending}
                     data-agent-confirm="Submits your cleaning quote enquiry"
-                    className="mt-7 sm:mt-8.5"
+                    className="mt-7 data-disabled:cursor-wait data-disabled:opacity-75 sm:mt-8.5"
                   >
-                    Request a free Quote
+                    {pending ? 'Sending enquiry…' : 'Request a free Quote'}
                   </ActionButton>
 
                   <p className="mt-3.5 text-center text-[13px] leading-snug text-ink-subtle sm:mt-4 sm:text-[14px]">
