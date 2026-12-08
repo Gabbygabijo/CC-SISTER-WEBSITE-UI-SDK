@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { App } from './App';
+import { submitQuote } from './lib/quoteSubmission';
 
 vi.mock('./components/ServiceAreasMap', () => ({
   ServiceAreasMap: ({
@@ -22,6 +23,16 @@ vi.mock('./components/ServiceAreasMap', () => ({
   ),
 }));
 
+vi.mock('./lib/quoteSubmission', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./lib/quoteSubmission')>();
+  return {
+    ...actual,
+    submitQuote: vi.fn(),
+  };
+});
+
+const mockSubmitQuote = vi.mocked(submitQuote);
+
 let approveQuote = false;
 const agent = createAgent({
   allow: (step) => !step.confirm || approveQuote,
@@ -29,11 +40,21 @@ const agent = createAgent({
 
 beforeEach(() => {
   approveQuote = false;
+  mockSubmitQuote.mockReset();
+  mockSubmitQuote.mockResolvedValue(undefined);
 });
 
 test('renders interactive Cleaning Circle sections with keyboard and pointer support', async () => {
   const user = userEvent.setup();
   render(<App />);
+
+  expect(screen.getAllByAltText('Cleaning Circle').length).toBeGreaterThanOrEqual(2);
+  expect(
+    screen.getByRole('heading', {
+      level: 1,
+      name: /A Cleaner Home\. A\s*Better Way to Live\./i,
+    }),
+  ).toBeTruthy();
 
   const regularTrigger = screen.getByRole('button', {
     name: /What is typically included for Regular Home Cleaning/i,
@@ -103,7 +124,7 @@ test('renders interactive Cleaning Circle sections with keyboard and pointer sup
   const submitButton = screen.getByRole('button', { name: 'Request a free Quote' });
   expect(submitButton.hasAttribute('aria-disabled')).toBe(false);
   await user.click(submitButton);
-  expect(screen.queryByText('Quote Request Received')).toBeNull();
+  expect(screen.queryByText('Quote Request Accepted')).toBeNull();
   expect(screen.getByText('Please enter your full name.')).toBeTruthy();
 
   await user.type(screen.getByLabelText('Full Name'), 'Jane Doe');
@@ -122,11 +143,68 @@ test('renders interactive Cleaning Circle sections with keyboard and pointer sup
   await user.click(within(listbox).getByText('Regular Home Cleaning'));
   await user.click(submitButton);
 
-  expect(await screen.findByText('Quote Request Received')).toBeTruthy();
+  expect(await screen.findByText('Quote Request Accepted')).toBeTruthy();
+  expect(mockSubmitQuote).toHaveBeenCalledTimes(1);
+  expect(mockSubmitQuote.mock.calls[0]?.[0]).toEqual({
+    fullName: 'Jane Doe',
+    email: 'jane@example.com',
+    phone: '',
+    service: 'Regular Home Cleaning',
+    notes: '',
+  });
+  expect(mockSubmitQuote.mock.calls[0]?.[1]).toBeTruthy();
+
   await user.click(screen.getByRole('button', { name: 'Send Another Enquiry' }));
   expect(
     (await screen.findByLabelText<HTMLInputElement>('Full Name')).value,
   ).toBe('');
+});
+
+test('shows pending state, preserves form values on failure, and reuses submissionId until edited', async () => {
+  const user = userEvent.setup();
+  let rejectFirst!: (reason?: unknown) => void;
+  mockSubmitQuote.mockImplementationOnce(
+    () =>
+      new Promise<void>((_resolve, reject) => {
+        rejectFirst = reject;
+      }),
+  );
+
+  render(<App />);
+
+  await user.type(screen.getByLabelText('Full Name'), 'Jane Doe');
+  await user.type(screen.getByLabelText('Email Address'), 'jane@example.com');
+  await user.click(screen.getByRole('combobox', { name: 'Service required' }));
+  await user.click(within(screen.getByRole('listbox')).getByText('Laundry & Ironing'));
+
+  await user.click(screen.getByRole('button', { name: 'Request a free Quote' }));
+
+  const pendingButton = await screen.findByRole('button', {
+    name: 'Sending enquiry…',
+  });
+  expect(pendingButton.getAttribute('aria-disabled')).toBe('true');
+  expect(screen.getByLabelText<HTMLInputElement>('Full Name').disabled).toBe(true);
+
+  rejectFirst(new Error('Verification timed out. Please try again.'));
+  const alert = await screen.findByRole('alert');
+  expect(alert.textContent).toBe('Verification timed out. Please try again.');
+  expect(screen.getByLabelText<HTMLInputElement>('Full Name').value).toBe('Jane Doe');
+
+  mockSubmitQuote.mockRejectedValueOnce(new Error('Temporary outage'));
+  await user.click(screen.getByRole('button', { name: 'Request a free Quote' }));
+  expect((await screen.findByRole('alert')).textContent).toBe('Temporary outage');
+  expect(mockSubmitQuote).toHaveBeenCalledTimes(2);
+  expect(mockSubmitQuote.mock.calls[1]?.[1]).toBe(mockSubmitQuote.mock.calls[0]?.[1]);
+
+  await user.type(screen.getByLabelText('Phone Number'), '02081447173');
+  mockSubmitQuote.mockResolvedValueOnce(undefined);
+  await user.click(screen.getByRole('button', { name: 'Request a free Quote' }));
+
+  expect(await screen.findByText('Quote Request Accepted')).toBeTruthy();
+  expect(mockSubmitQuote).toHaveBeenCalledTimes(3);
+  expect(mockSubmitQuote.mock.calls[2]?.[1]).not.toBe(
+    mockSubmitQuote.mock.calls[0]?.[1],
+  );
 });
 
 test('exposes named controls to the agent bridge and gates quote submission', async () => {
@@ -191,12 +269,14 @@ test('exposes named controls to the agent bridge and gates quote submission', as
     steps: [{ ref: 'Request a free Quote', action: 'press' }],
   });
   expect(refusedSubmit.ok).toBe(false);
-  expect(screen.queryByText('Quote Request Received')).toBeNull();
+  expect(mockSubmitQuote).not.toHaveBeenCalled();
+  expect(screen.queryByText('Quote Request Accepted')).toBeNull();
 
   approveQuote = true;
   const approvedSubmit = await agent.act({
     steps: [{ ref: 'Request a free Quote', action: 'press' }],
   });
   expect(approvedSubmit.ok, approvedSubmit.error?.message).toBe(true);
-  expect(await screen.findByText('Quote Request Received')).toBeTruthy();
+  expect(await screen.findByText('Quote Request Accepted')).toBeTruthy();
+  expect(mockSubmitQuote).toHaveBeenCalledTimes(1);
 });

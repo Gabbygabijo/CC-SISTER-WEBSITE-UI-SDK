@@ -53,7 +53,7 @@ export function HeroSection() {
             transition={{ duration: 0.55, delay: 0.14, ease: EASE_OUT }}
             className="type-hero-title max-w-54 min-[410px]:max-w-60 text-[24px] leading-[1.15] sm:max-w-115 sm:text-[40px] lg:max-w-143 lg:text-[48px]"
           >
-            A Cleaner Home. A Better Way to Live.
+            A Cleaner Home. A <br />Better Way to Live.
           </motion.h1>
 
           <motion.p

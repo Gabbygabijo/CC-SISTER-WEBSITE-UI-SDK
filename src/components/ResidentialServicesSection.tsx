@@ -1,6 +1,6 @@
 import { motion, useScroll, useTransform } from 'motion/react';
 import { useRef, useState } from 'react';
-import { ResidentialBathroom, ResidentialLivingArea } from '../assets/images';
+import { LivingSpace, ResidentialLivingArea } from '../assets/images';
 import { EASE_OUT, SPRING_GENTLE, VIEWPORT_ONCE } from '../lib/motion';
 import { Container } from './Container';
 import { HighlightsCard, type HighlightItem } from './HighlightsCard';
@@ -137,8 +137,8 @@ export function ResidentialServicesSection() {
               className="relative mt-[-28%] ml-auto w-[72%] sm:mt-[-25%] sm:w-[66%] xl:absolute xl:left-51 xl:top-59.5 xl:mt-0 xl:w-89.5"
             >
               <motion.img
-                src={ResidentialBathroom}
-                alt="Sparkling clean modern bathroom with freestanding tub"
+                src={LivingSpace}
+                alt="Spotless modern living space with sofa, accent cushions and flowers on a marble coffee table"
                 whileHover={{ y: -5, scale: 1.02 }}
                 transition={SPRING_GENTLE}
                 className="aspect-358/260 w-full rounded-[14px] border-[6px] border-collage-stroke object-cover sm:aspect-358/310 xl:aspect-auto xl:h-91.25 xl:rounded-2xl xl:border-[9px]"
