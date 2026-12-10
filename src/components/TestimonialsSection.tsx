@@ -48,15 +48,6 @@ const TESTIMONIAL_PAGES: TestimonialItem[][] = [
       quote:
         '“Reliable domestic and office cleaning services designed around your schedule, with transparent pricing and spotless results every time.”',
     },
-    {
-      id: 'daniel-1',
-      name: 'Daniel R.',
-      initials: 'DR',
-      avatarBg: 'bg-surface-faq text-brand-hover',
-      service: 'End of Tenancy Cleaning',
-      quote:
-        '“Booking our end of tenancy clean was effortless. The team arrived right on time and left every room looking brand new.”',
-    },
   ],
   [
     {
@@ -96,15 +87,6 @@ const TESTIMONIAL_PAGES: TestimonialItem[][] = [
       service: 'Weekly Home Cleaning',
       quote:
         '“Super thorough in the kitchen and bathrooms, and always respectful of our home. Couldn’t recommend Cleaning Circle enough.”',
-    },
-    {
-      id: 'george-3',
-      name: 'George P.',
-      initials: 'GP',
-      avatarBg: 'bg-surface-areas text-brand-hover',
-      service: 'End of Tenancy Cleaning',
-      quote:
-        '“Passed our inventory check without a single note. Worth every penny for the peace of mind on moving day.”',
     },
     {
       id: 'priya-3',
