@@ -24,19 +24,19 @@ export function HeroSection() {
       <motion.img
         src={HeroImage}
         alt="Cleaning Circle specialist wiping a marble coffee table in a bright living room"
-        style={{ y: imageY, scale: imageScale }}
+        style={{ y: imageY, scale: imageScale, originX: 1 }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.7, ease: EASE_OUT }}
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[86%_top] will-change-transform sm:object-[80%_top] lg:object-top-right"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[86%_top] will-change-transform sm:object-[80%_top] lg:inset-auto lg:top-[-4.4%] lg:right-[-8%] lg:h-[106%] lg:w-auto lg:min-w-[84%] lg:object-top-right xl:right-0"
       />
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-full max-w-[62%] bg-linear-to-r from-white/98 via-white/80 via-50% to-transparent sm:max-w-150 sm:via-55% lg:max-w-200 lg:via-60%"
+        className="pointer-events-none absolute inset-y-0 left-0 w-full max-w-[62%] bg-linear-to-r from-white/98 via-white/80 via-50% to-transparent sm:max-w-150 sm:via-55% lg:max-w-180 lg:via-45%"
       />
 
-      <Container className="relative z-10 pb-22 pt-8 sm:pb-28 sm:pt-14 lg:min-h-186.75 lg:pb-38.75 lg:pt-18.25">
+      <Container className="relative z-10 pb-22 pt-8 sm:pb-28 sm:pt-14 lg:min-h-158.5 lg:pb-41 lg:pt-18.25">
         <motion.p
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}

@@ -32,6 +32,10 @@ const RESIDENTIAL_SERVICES: ResidentialService[] = [
   {
     id: 'regular-home-cleaning',
     title: 'Regular Home Cleaning',
+    price: {
+      amount: '£ 16',
+      unit: '/ Per hour',
+    },
     description:
       'Weekly or fortnightly visits that keep kitchens, bathrooms and living areas consistently fresh.',
     included: [
@@ -42,20 +46,12 @@ const RESIDENTIAL_SERVICES: ResidentialService[] = [
     ],
   },
   {
-    id: 'end-of-tenancy-cleaning',
-    title: 'End of Tenancy Cleaning',
-    description:
-      'Detailed move-out cleaning, prepared with your tenancy checklist in mind.',
-    included: [
-      'Deep kitchen & appliance clean',
-      'Limescale & bathroom descaling',
-      'Inside cupboards & wardrobes',
-      'Skirting boards, doors & frames',
-    ],
-  },
-  {
     id: 'laundry-and-ironing',
     title: 'Laundry & Ironing',
+    price: {
+      amount: '£ 16',
+      unit: '/ Per hour',
+    },
     description:
       'Washing, drying, ironing and folding, returned neatly so you can reclaim your evenings.',
     included: [
@@ -70,6 +66,7 @@ const RESIDENTIAL_SERVICES: ResidentialService[] = [
 export function ResidentialServicesSection() {
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({
     'regular-home-cleaning': true,
+    'laundry-and-ironing': true,
   });
 
   const collageRef = useRef<HTMLDivElement>(null);
@@ -109,7 +106,7 @@ export function ResidentialServicesSection() {
         <div className="mt-8 flex flex-col gap-10 sm:mt-10 lg:mt-10.5 lg:flex-row lg:items-center lg:gap-12 xl:gap-14.75">
           <div
             ref={collageRef}
-            className="relative w-full max-w-140.5 shrink-0 lg:w-115 xl:h-151 xl:w-155.5 xl:max-w-155.5"
+            className="relative w-full max-w-140.5 shrink-0 lg:w-115 xl:h-144 xl:w-155.5 xl:max-w-155.5"
           >
             <motion.div
               style={{ y: livingRoomDrift }}
@@ -134,14 +131,14 @@ export function ResidentialServicesSection() {
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={VIEWPORT_ONCE}
               transition={{ duration: 0.6, delay: 0.12, ease: EASE_OUT }}
-              className="relative mt-[-28%] ml-auto w-[72%] sm:mt-[-25%] sm:w-[66%] xl:absolute xl:left-51 xl:top-59.5 xl:mt-0 xl:w-89.5"
+              className="relative mt-[-28%] ml-auto w-[72%] sm:mt-[-25%] sm:w-[66%] xl:absolute xl:left-48 xl:top-54 xl:mt-0 xl:w-98"
             >
               <motion.img
                 src={LivingSpace}
                 alt="Spotless modern living space with sofa, accent cushions and flowers on a marble coffee table"
                 whileHover={{ y: -5, scale: 1.02 }}
                 transition={SPRING_GENTLE}
-                className="aspect-358/260 w-full rounded-[14px] border-[6px] border-collage-stroke object-cover sm:aspect-358/310 xl:aspect-auto xl:h-91.25 xl:rounded-2xl xl:border-[9px]"
+                className="aspect-392/344 w-full rounded-[14px] border-[6px] border-collage-stroke object-cover sm:aspect-392/344 xl:aspect-auto xl:h-86 xl:rounded-2xl xl:border-[9px]"
               />
             </motion.div>
           </div>

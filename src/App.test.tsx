@@ -38,19 +38,27 @@ test('renders interactive Cleaning Circle sections with keyboard and pointer sup
     }),
   ).toBeTruthy();
 
+  expect(
+    screen.queryByRole('heading', { name: 'End of Tenancy Cleaning' }),
+  ).toBeNull();
+  expect(screen.getAllByText('£ 16')).toHaveLength(2);
+  expect(screen.getAllByText('/ Per hour')).toHaveLength(2);
+
   const regularTrigger = screen.getByRole('button', {
     name: /What is typically included for Regular Home Cleaning/i,
   });
   expect(regularTrigger.getAttribute('aria-expanded')).toBe('true');
 
-  const tenancyTrigger = screen.getByRole('button', {
-    name: /What is typically included for End of Tenancy Cleaning/i,
+  const laundryTrigger = screen.getByRole('button', {
+    name: /What is typically included for Laundry & Ironing/i,
   });
-  expect(tenancyTrigger.getAttribute('aria-expanded')).toBe('false');
-  tenancyTrigger.focus();
+  expect(laundryTrigger.getAttribute('aria-expanded')).toBe('true');
+  expect(screen.getByText('Sorting & machine washing')).toBeTruthy();
+  laundryTrigger.focus();
   await user.keyboard('{Enter}');
-  expect(tenancyTrigger.getAttribute('aria-expanded')).toBe('true');
-  expect(screen.getByText('Deep kitchen & appliance clean')).toBeTruthy();
+  expect(laundryTrigger.getAttribute('aria-expanded')).toBe('false');
+  await user.keyboard('{Enter}');
+  expect(laundryTrigger.getAttribute('aria-expanded')).toBe('true');
 
   const firstStep = screen.getByRole('button', { name: 'Tell Us What You Need' });
   const secondStep = screen.getByRole('button', { name: 'Receive Your Quote' });
