@@ -42,15 +42,8 @@ test('renders interactive Cleaning Circle sections with keyboard and pointer sup
     name: /What is typically included for Regular Home Cleaning/i,
   });
   expect(regularTrigger.getAttribute('aria-expanded')).toBe('true');
-
-  const tenancyTrigger = screen.getByRole('button', {
-    name: /What is typically included for End of Tenancy Cleaning/i,
-  });
-  expect(tenancyTrigger.getAttribute('aria-expanded')).toBe('false');
-  tenancyTrigger.focus();
-  await user.keyboard('{Enter}');
-  expect(tenancyTrigger.getAttribute('aria-expanded')).toBe('true');
-  expect(screen.getByText('Deep kitchen & appliance clean')).toBeTruthy();
+  expect(screen.queryByText(/End of Tenancy Cleaning/i)).toBeNull();
+  expect(screen.queryByText(/end of tenancy/i)).toBeNull();
 
   const firstStep = screen.getByRole('button', { name: 'Tell Us What You Need' });
   const secondStep = screen.getByRole('button', { name: 'Receive Your Quote' });
@@ -222,7 +215,7 @@ test('exposes named controls to the agent bridge and gates quote submission', as
   if (!('error' in serviceResults)) {
     const optionLabels =
       serviceResults[0]?.items?.map((item) => item.label) ?? [];
-    expect(optionLabels).toContain('End of Tenancy Cleaning');
+    expect(optionLabels).not.toContain('End of Tenancy Cleaning');
   }
 
   const fillResult = await agent.act({
@@ -232,7 +225,7 @@ test('exposes named controls to the agent bridge and gates quote submission', as
       {
         ref: 'Service required',
         action: 'setValue',
-        args: ['End of Tenancy Cleaning'],
+        args: ['Regular Home Cleaning'],
       },
     ],
   });

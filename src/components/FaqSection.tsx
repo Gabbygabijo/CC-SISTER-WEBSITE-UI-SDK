@@ -28,7 +28,7 @@ const LEFT_FAQS: FaqItem[] = [
     id: 'services-provided',
     question: 'What cleaning services do you provide?',
     answer:
-      'We offer Regular Home Cleaning (weekly or fortnightly), End of Tenancy Cleaning, and Laundry & Ironing across London.',
+      'We offer Regular Home Cleaning (weekly or fortnightly) and Laundry & Ironing across London.',
   },
   {
     id: 'change-or-cancel',
@@ -49,7 +49,7 @@ const RIGHT_FAQS: FaqItem[] = [
     id: 'cleaning-products',
     question: 'Do I need to provide cleaning products?',
     answer:
-      'For regular cleans, cleaners typically use the products and equipment already in your home so surfaces are cared for the way you prefer. For end of tenancy cleans, we can bring full supplies on request.',
+      'For regular cleans, cleaners typically use the products and equipment already in your home so surfaces are cared for the way you prefer.',
   },
   {
     id: 'price-calculated',

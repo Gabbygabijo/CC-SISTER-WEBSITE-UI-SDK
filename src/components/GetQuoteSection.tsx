@@ -27,7 +27,6 @@ import { SectionHeader } from './SectionHeader';
 
 const SERVICE_OPTIONS = [
   'Regular Home Cleaning',
-  'End of Tenancy Cleaning',
   'Laundry & Ironing',
   'One-off / Deep Cleaning',
   'Commercial Cleaning',

@@ -42,18 +42,6 @@ const RESIDENTIAL_SERVICES: ResidentialService[] = [
     ],
   },
   {
-    id: 'end-of-tenancy-cleaning',
-    title: 'End of Tenancy Cleaning',
-    description:
-      'Detailed move-out cleaning, prepared with your tenancy checklist in mind.',
-    included: [
-      'Deep kitchen & appliance clean',
-      'Limescale & bathroom descaling',
-      'Inside cupboards & wardrobes',
-      'Skirting boards, doors & frames',
-    ],
-  },
-  {
     id: 'laundry-and-ironing',
     title: 'Laundry & Ironing',
     description:
