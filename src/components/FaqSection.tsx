@@ -22,7 +22,7 @@ const LEFT_FAQS: FaqItem[] = [
     id: 'arrange-cleaning',
     question: 'How do I arrange a cleaning?',
     answer:
-      'Simply fill in our quick quote form below or call us on 020 8059 3982. Share your postcode, home size, and the service you need, and we will send a clear, no-obligation quote.',
+      'Simply fill in our quick quote form below or call us on 020 8144 7173. Share your postcode, home size, and the service you need, and we will send a clear, no-obligation quote.',
   },
   {
     id: 'services-provided',
@@ -109,6 +109,7 @@ export function FaqSection() {
         />
 
         <Accordion
+          hiddenUntilFound
           aria-label="Frequently asked questions"
           className="mt-8 flex max-w-none flex-col gap-4 border-t-0 sm:mt-10 sm:gap-5 lg:mt-12.75 lg:flex-row lg:items-start lg:gap-16"
         >
