@@ -1,11 +1,6 @@
 import { Button } from '@ui-sdk/react/button';
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useScroll,
-} from 'motion/react';
-import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useSyncExternalStore } from 'react';
 import { SPRING_SNAPPY } from '../lib/motion';
 import { ArrowUpIcon } from './Icons';
 
@@ -14,22 +9,20 @@ export interface ScrollToTopButtonProps {
   className?: string;
 }
 
+function subscribeScroll(onStoreChange: () => void) {
+  window.addEventListener('scroll', onStoreChange, { passive: true });
+  return () => window.removeEventListener('scroll', onStoreChange);
+}
+
 export function ScrollToTopButton({
   threshold = 400,
   className = '',
 }: ScrollToTopButtonProps) {
-  const { scrollY } = useScroll();
-  const [isVisible, setIsVisible] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return window.scrollY > threshold;
-    }
-    return false;
-  });
-
-  useMotionValueEvent(scrollY, 'change', (latest) => {
-    const shouldShow = latest > threshold;
-    setIsVisible((prev) => (prev !== shouldShow ? shouldShow : prev));
-  });
+  const isVisible = useSyncExternalStore(
+    subscribeScroll,
+    () => window.scrollY > threshold,
+    () => false,
+  );
 
   const handleScrollToTop = () => {
     const prefersReducedMotion =

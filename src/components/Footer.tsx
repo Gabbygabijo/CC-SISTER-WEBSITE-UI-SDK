@@ -116,28 +116,19 @@ export function Footer() {
               <li className="flex items-start gap-2.5">
                 <LocationPinIcon className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
                 <span className="type-small max-w-65">
-                  Building 3, Chiswick Park, 566 Chiswick High Road, London,
-                  W4 5YA
+                  Cleaning Circle Suite 229 295 Chiswick High Road Chiswick,
+                  W4 4HH UK
                 </span>
               </li>
 
               <li className="flex items-center gap-2.5">
                 <PhoneIcon className="h-4.5 w-4.5 shrink-0 text-brand" />
-                <span className="type-small">
-                  <a
-                    href="tel:07565435165"
-                    className="transition-colors hover:text-brand"
-                  >
-                    07565435165
-                  </a>
-                  ,{' '}
-                  <a
-                    href="tel:02081447173"
-                    className="transition-colors hover:text-brand"
-                  >
-                    020 8144 7173
-                  </a>
-                </span>
+                <a
+                  href="tel:02081447173"
+                  className="type-small transition-colors hover:text-brand"
+                >
+                  020 8144 7173
+                </a>
               </li>
 
               <li className="flex items-center gap-2.5">
