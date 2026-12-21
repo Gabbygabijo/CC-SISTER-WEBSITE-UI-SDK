@@ -143,10 +143,10 @@ export function Footer() {
               <li className="flex items-center gap-2.5">
                 <EmailIcon className="h-4.5 w-4.5 shrink-0 text-brand" />
                 <a
-                  href="mailto:help@cleaning-circle.co.uk"
+                  href="mailto:help@cleaning-circle.uk"
                   className="text-[15px] text-ink-body transition-colors hover:text-brand"
                 >
-                  help@cleaning-circle.co.uk
+                  help@cleaning-circle.uk
                 </a>
               </li>
             </ul>
