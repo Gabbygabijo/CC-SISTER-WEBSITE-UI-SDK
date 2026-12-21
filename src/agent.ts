@@ -11,14 +11,14 @@ const agent = createAgent({
 
 if (typeof window !== 'undefined') {
   Object.assign(window, { agent })
-}
 
-const unregister = registerTools(agent, {
-  allow: () => true,
-})
+  const unregister = registerTools(agent, {
+    allow: () => true,
+  })
 
-if (import.meta.hot) {
-  import.meta.hot.dispose(unregister)
+  if (import.meta.hot) {
+    import.meta.hot.dispose(unregister)
+  }
 }
 
 export { agent }

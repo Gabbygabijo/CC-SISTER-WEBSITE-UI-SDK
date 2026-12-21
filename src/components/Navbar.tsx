@@ -45,6 +45,7 @@ export function Navbar() {
             href="https://wa.me/447565435165"
             target="_blank"
             rel="noreferrer"
+            aria-label="WhatsApp 075 6543 5165"
             className="inline-flex items-center gap-1 whitespace-nowrap transition-opacity hover:opacity-75 sm:gap-1.5"
           >
             <WhatsAppIcon className="h-3 w-3 shrink-0 sm:h-4 sm:w-4 lg:h-5 lg:w-5" />

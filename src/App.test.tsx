@@ -1,8 +1,12 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
+import { StrictMode } from 'react';
+import { hydrateRoot } from 'react-dom/client';
 import { beforeEach, expect, test, vi } from 'vitest';
+import indexHtml from '../index.html?raw';
 import { App } from './App';
+import { render as renderServer } from './entry-server';
 import { submitQuote } from './lib/quoteSubmission';
 
 vi.mock('./lib/quoteSubmission', async (importOriginal) => {
@@ -265,4 +269,84 @@ test('exposes named controls to the agent bridge and gates quote submission', as
   expect(approvedSubmit.ok, approvedSubmit.error?.message).toBe(true);
   expect(await screen.findByText('Quote Request Accepted')).toBeTruthy();
   expect(mockSubmitQuote).toHaveBeenCalledTimes(1);
+});
+
+test('keeps FAQ answers, canonical NAP, and valid JSON-LD aligned for AEO', () => {
+  render(<App />);
+
+  const faqAnswer = screen.getByText(
+    /Simply fill in our quick quote form below or call us on 020 8144 7173/i,
+  );
+  const faqPanel = faqAnswer.closest('[data-slot="accordion-panel"]');
+  expect(faqPanel).not.toBeNull();
+  expect(faqPanel?.getAttribute('hidden')).toBe('until-found');
+
+  const addresses = screen.getAllByText(
+    /Cleaning Circle Suite 229 295 Chiswick High Road Chiswick,\s*W4 4HH UK/i,
+  );
+  expect(addresses).toHaveLength(2);
+  expect(screen.getAllByText('020 8144 7173').length).toBeGreaterThanOrEqual(3);
+  expect(screen.queryByText(/020 8059 3982/)).toBeNull();
+  expect(screen.queryByText(/566 Chiswick High Road/i)).toBeNull();
+
+  const doc = new DOMParser().parseFromString(indexHtml, 'text/html');
+  expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+    'https://cleaning-circle.uk/',
+  );
+  expect(
+    doc.querySelector('meta[name="description"]')?.getAttribute('content'),
+  ).toContain('£16/hour');
+
+  const ldJsonScript = doc.querySelector('script[type="application/ld+json"]');
+  expect(ldJsonScript?.textContent).toBeTruthy();
+  const structuredData = JSON.parse(ldJsonScript!.textContent!) as {
+    '@graph': Array<Record<string, unknown>>;
+  };
+  const business = structuredData['@graph'].find(
+    (item) => item['@type'] === 'LocalBusiness',
+  );
+  const faqPage = structuredData['@graph'].find(
+    (item) => item['@type'] === 'FAQPage',
+  );
+  expect(business?.telephone).toBe('+44 20 8144 7173');
+  expect(business?.url).toBe('https://cleaning-circle.uk/');
+  const mainEntity = faqPage?.mainEntity;
+  expect(Array.isArray(mainEntity)).toBe(true);
+  expect(Array.isArray(mainEntity) ? mainEntity.length : 0).toBe(6);
+});
+
+test('server-renders semantic content and hydrates without recoverable errors', async () => {
+  const html = renderServer();
+  expect(html).toContain('A Cleaner Home.');
+  expect(html).toContain('Simply fill in our quick quote form below or call us on 020 8144 7173.');
+  expect(html).toContain('Richmond');
+  expect(html).toContain('W4 4HH UK');
+
+  const container = document.createElement('div');
+  container.innerHTML = html;
+  document.body.appendChild(container);
+
+  const recoverableErrors: unknown[] = [];
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  try {
+    await act(async () => {
+      root = hydrateRoot(
+        container,
+        <StrictMode>
+          <App />
+        </StrictMode>,
+        {
+          onRecoverableError: (error) => {
+            recoverableErrors.push(error);
+          },
+        },
+      );
+    });
+    expect(recoverableErrors).toEqual([]);
+  } finally {
+    await act(async () => {
+      root?.unmount();
+    });
+    container.remove();
+  }
 });
