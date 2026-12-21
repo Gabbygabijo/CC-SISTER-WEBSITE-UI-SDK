@@ -61,11 +61,11 @@ export function Navbar() {
           </a>
 
           <a
-            href="mailto:help@cleaning-circle.co.uk"
+            href="mailto:help@cleaning-circle.uk"
             className="inline-flex items-center gap-1 whitespace-nowrap transition-opacity hover:opacity-75"
           >
             <EmailIcon className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5 lg:h-4 lg:w-4" />
-            <span>help@cleaning-circle.co.uk</span>
+            <span>help@cleaning-circle.uk</span>
           </a>
         </div>
 
