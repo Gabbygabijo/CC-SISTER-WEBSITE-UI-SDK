@@ -410,10 +410,10 @@ export function GetQuoteSection() {
                     E-mail
                   </h3>
                   <a
-                    href="mailto:help@cleaning-circle.co.uk"
+                    href="mailto:help@cleaning-circle.uk"
                     className="mt-0.5 inline-block text-[15px] leading-normal text-ink-strong transition-colors hover:text-brand sm:text-[16px]"
                   >
-                    help@cleaning-circle.co.uk
+                    help@cleaning-circle.uk
                   </a>
                 </div>
               </div>

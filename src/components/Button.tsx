@@ -45,9 +45,9 @@ const SIZE_CLASSES: Record<ButtonSize, Record<ButtonVariant, string>> = {
   },
   lg: {
     primary:
-      'h-10 px-5 text-[13.5px] font-medium leading-5 sm:h-14 sm:w-49.5 sm:px-0 sm:text-[19.48px] sm:leading-6',
+      'h-9 w-28.25 px-0 text-[12.52px] font-medium leading-none sm:h-14 sm:w-49.5 sm:px-0 sm:text-[19.48px] sm:leading-6',
     outline:
-      'h-10 px-5 text-[13.5px] font-medium leading-5 sm:h-14 sm:w-45.75 sm:px-0 sm:text-[19.48px] sm:leading-6',
+      'h-9 w-26 px-0 text-[12.52px] font-medium leading-none sm:h-14 sm:w-45.75 sm:px-0 sm:text-[19.48px] sm:leading-6',
   },
   full: {
     primary:

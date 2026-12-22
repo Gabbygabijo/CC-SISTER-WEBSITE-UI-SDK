@@ -5,6 +5,7 @@ interface SectionHeaderProps {
   eyebrow: string;
   title: string;
   className?: string;
+  eyebrowClassName?: string;
   titleClassName?: string;
 }
 
@@ -12,6 +13,7 @@ export function SectionHeader({
   eyebrow,
   title,
   className = '',
+  eyebrowClassName = '',
   titleClassName = '',
 }: SectionHeaderProps) {
   return (
@@ -22,7 +24,9 @@ export function SectionHeader({
       transition={{ duration: 0.5, ease: EASE_OUT }}
       className={className}
     >
-      <p className="type-eyebrow mb-3 text-[13px] sm:mb-4 sm:text-[15px] lg:mb-4.75 lg:text-[16px]">
+      <p
+        className={`type-eyebrow mb-3 text-[13px] sm:mb-4 sm:text-[15px] lg:mb-4.75 lg:text-[16px] ${eyebrowClassName}`}
+      >
         {eyebrow}
       </p>
       <h2
