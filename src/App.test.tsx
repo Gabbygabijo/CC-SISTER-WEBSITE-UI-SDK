@@ -106,9 +106,17 @@ test('renders interactive Cleaning Circle sections with keyboard and pointer sup
     name: 'Next testimonials',
   });
   expect(nextTestimonials).toBeTruthy();
-  expect(
-    screen.getByRole('region', { name: 'Customer testimonials' }),
-  ).toBeTruthy();
+  const testimonialsRegion = screen.getByRole('region', {
+    name: 'Customer testimonials',
+  });
+  expect(testimonialsRegion).toBeTruthy();
+  const testimonialSlides = testimonialsRegion.querySelectorAll(
+    '[data-slot="carousel-item"]',
+  );
+  expect(testimonialSlides).toHaveLength(7);
+  testimonialSlides.forEach((slide) => {
+    expect(slide.querySelectorAll('article')).toHaveLength(1);
+  });
   expect(
     screen.getByRole('tablist', { name: 'Testimonial pages' }),
   ).toBeTruthy();
