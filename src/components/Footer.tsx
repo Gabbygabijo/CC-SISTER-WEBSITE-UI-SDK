@@ -150,14 +150,14 @@ export function Footer() {
           <div className="flex flex-col items-start gap-2.5 md:flex-row-reverse md:items-center md:justify-between">
             <div className="flex items-center gap-2.5 text-[14px] text-ink">
               <a href="#faqs" className="transition-colors hover:text-brand">
-                Cleaner Blogs
+                FAQ's
               </a>
               <span
                 aria-hidden="true"
                 className="h-1 w-1 rounded-full bg-brand"
               />
               <a href="#contact" className="transition-colors hover:text-brand">
-                Cleaner Careers
+                Contact Us
               </a>
             </div>
 
